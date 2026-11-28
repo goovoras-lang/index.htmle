@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteparrieurOraS — Pronostics VIP & Combinés</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              red: '#DC2626',
+              darkRed: '#991B1B',
+              black: '#0A0A0A',
+              card: '#141414',
+              border: '#262626'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0A0A0A;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, #161616 0%, #0F0F0F 100%);
+      border: 1px solid #262626;
+    }
+    .red-glow {
+      box-shadow: 0 0 25px rgba(220, 38, 38, 0.25);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DC2626;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-red-600 selection:text-white">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-white text-black font-semibold px-5 py-3 rounded-xl shadow-2xl border-l-4 border-red-600 flex items-center gap-3">
+      <span id="toast-icon" class="text-red-600 font-black">✓</span>
+      <span id="toast-msg" class="text-sm">Action effectuée</span>
+    </div>
+  </div>
+
+  <!-- MODAL PIN SECRET ADMIN (INVISIBLE AU PUBLIC) -->
+  <div id="secret-admin-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card border-2 border-red-600 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-red-600/20 border border-red-600 text-red-500 flex items-center justify-center mx-auto mb-3 font-black text-xl">
+        🔐
+      </div>
+      <h3 class="text-lg font-black uppercase tracking-wider text-white">Accès Restreint OraS</h3>
+      <p class="text-xs text-neutral-400 mt-1 mb-4">Entrez votre code PIN maître pour déverrouiller le panneau de contrôle.</p>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+        <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="Code PIN secret" required
+               class="w-full bg-black border border-neutral-700 focus:border-red-600 rounded-xl px-4 py-3 text-center text-white font-mono tracking-widest text-lg outline-none" />
+        <div class="flex gap-2">
+          <button type="button" onclick="closeSecretModal()" class="w-1/2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-bold py-2.5 rounded-xl text-xs uppercase">
+            Annuler
+          </button>
+          <button type="submit" class="w-1/2 bg-red-600 hover:bg-red-700 text-white font-black py-2.5 rounded-xl text-xs uppercase">
+            Déverrouiller
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-40 bg-black/95 backdrop-blur-md border-b border-neutral-800">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div id="brand-logo" onclick="handleSecretLogoTap()" class="flex items-center gap-2.5 cursor-pointer select-none group">
+        <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center font-black text-white text-xl shadow-lg group-hover:scale-105 transition">
+          O
+        </div>
+        <div>
+          <span class="font-black text-lg sm:text-xl tracking-tight text-white">Siteparrieur<span class="text-red-600">OraS</span></span>
+          <span class="block text-[10px] uppercase tracking-widest text-neutral-400 font-semibold">Pronostics & Combinés VIP</span>
+        </div>
+      </div>
+
+      <div id="nav-actions" class="flex items-center gap-2 sm:gap-3"></div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-10">
+
+    <!-- VUE 1 : VITRINE PUBLIQUE -->
+    <section id="view-public" class="space-y-10">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 border border-neutral-800 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-red-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="max-w-3xl relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/15 border border-red-600/40 text-red-500 text-xs font-bold uppercase tracking-wider mb-4">
+            <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+            Tickets Validés • Togo & Afrique
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white">
+            Composez vos combinés gagnants sur <span class="text-red-600">SiteparrieurOraS</span>
+          </h1>
+          <p class="text-neutral-300 text-sm sm:text-base mt-4 leading-relaxed">
+            Retrouvez les matchs réels du jour, les paliers montante, les coupons Safe (cotes <strong class="text-white">1.55 à 3.00</strong>) et les combinés Fun (cotes <strong class="text-white">10 à 100</strong>) avec alerte de sécurité.
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <button onclick="switchView('register')" class="bg-red-600 hover:bg-red-700 text-white font-black px-6 py-3.5 rounded-xl text-sm uppercase tracking-wider shadow-lg red-glow transition">
+              Créer un compte VIP
+            </button>
+            <button onclick="switchView('login')" class="bg-white hover:bg-neutral-200 text-black font-black px-6 py-3.5 rounded-xl text-sm uppercase tracking-wider transition">
+              Se connecter
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PARTAGE DIRECT DU LIEN PERSONNEL (WHATSAPP / TELEGRAM / FACEBOOK) -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 border border-neutral-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-red-600 text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded">Partage Rapide</span>
+          <h3 class="text-base sm:text-lg font-black text-white mt-1.5">Partager le lien de SiteparrieurOraS</h3>
+          <p class="text-xs text-neutral-400 mt-0.5">
+            Cliquez sur une application pour ouvrir l'appli et envoyer directement le lien du site à vos amis ou groupes.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+          <button onclick="shareSiteTo('whatsapp')" class="flex-1 sm:flex-initial bg-red-600 hover:bg-red-700 text-white font-black text-xs px-4 py-3 rounded-xl uppercase transition flex items-center justify-center gap-1.5">
+            <span>💬</span> WhatsApp
+          </button>
+          <button onclick="shareSiteTo('telegram')" class="flex-1 sm:flex-initial bg-white hover:bg-neutral-200 text-black font-black text-xs px-4 py-3 rounded-xl uppercase transition flex items-center justify-center gap-1.5">
+            <span>✈️</span> Telegram
+          </button>
+          <button onclick="shareSiteTo('facebook')" class="flex-1 sm:flex-initial bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700 font-black text-xs px-4 py-3 rounded-xl uppercase transition flex items-center justify-center gap-1.5">
+            <span>📘</span> Facebook
+          </button>
+          <button onclick="copyPersonalLink()" class="flex-1 sm:flex-initial bg-black hover:bg-neutral-900 text-white border border-red-600/60 font-bold text-xs px-3.5 py-3 rounded-xl uppercase transition">
+            Copier lien
+          </button>
+        </div>
+      </div>
+
+      <!-- DERNIERS COMBINÉS RÉELS GAGNÉS UNIQUEMENT -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight text-white flex items-center gap-2">
+              <span class="text-red-600">🏆</span> Derniers Combinés Réels Validés
+            </h2>
+            <p class="text-xs sm:text-sm text-neutral-400">Aperçu exclusif des derniers tickets combinés encaissés par nos membres VIP.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white text-black px-3 py-1.5 rounded-lg self-start">
+            ✓ Historique Vérifié
+          </span>
+        </div>
+
+        <div id="public-winning-tickets" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      </div>
+
+      <div class="bg-white text-black rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border-2 border-red-600">
+        <div>
+          <span class="bg-red-600 text-white text-[11px] font-black uppercase px-2.5 py-1 rounded">Accès Immédiat</span>
+          <h3 class="text-xl sm:text-2xl font-black mt-2">Prêt à voir les vrais matchs du jour ?</h3>
+          <p class="text-neutral-700 text-sm mt-1">
+            Inscrivez-vous, effectuez votre dépôt Flooz Togo (<strong class="text-red-600">500 FCFA / jour</strong> ou <strong class="text-red-600">3 000 FCFA / semaine</strong>) et accédez à l'espace VIP.
+          </p>
+        </div>
+        <button onclick="switchView('register')" class="w-full md:w-auto whitespace-nowrap bg-black hover:bg-neutral-900 text-white font-black px-7 py-4 rounded-xl text-sm uppercase tracking-wider transition">
+          Rejoindre maintenant →
+        </button>
+      </div>
+    </section>
+
+    <!-- VUE 2 : INSCRIPTION -->
+    <section id="view-register" class="hidden max-w-md mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-800">
+        <div class="text-center mb-6">
+          <span class="text-xs font-black uppercase tracking-widest text-red-600">Nouveau Membre</span>
+          <h2 class="text-2xl font-black text-white mt-1">Créer un compte</h2>
+          <p class="text-xs text-neutral-400 mt-1">Remplissez vos informations pour accéder à l'espace de dépôt.</p>
+        </div>
+
+        <form onsubmit="handleRegister(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-neutral-300 mb-1.5">Nom complet / Pseudo</label>
+            <input id="reg-name" type="text" required placeholder="Ex: Koffi Mensah"
+                   class="w-full bg-black border border-neutral-700 focus:border-red-600 rounded-xl px-4 py-3 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-neutral-300 mb-1.5">Adresse Email</label>
+            <input id="reg-email" type="email" required placeholder="exemple@gmail.com"
+                   class="w-full bg-black border border-neutral-700 focus:border-red-600 rounded-xl px-4 py-3 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-neutral-300 mb-1.5">Mot de passe (6 caractères minimum)</label>
+            <input id="reg-password" type="password" minlength="6" required placeholder="••••••"
+                   class="w-full bg-black border border-neutral-700 focus:border-red-600 rounded-xl px-4 py-3 text-sm text-white outline-none" />
+          </div>
+          <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-3.5 rounded-xl text-sm uppercase tracking-wider transition shadow-lg">
+            S'inscrire et continuer
+          </button>
+        </form>
+
+        <div class="mt-6 text-center text-xs text-neutral-400">
+          Vous avez déjà un compte ?
+          <button onclick="switchView('login')" class="text-white font-bold underline hover:text-red-500 ml-1">Se connecter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 3 : CONNEXION -->
+    <section id="view-login" class="hidden max-w-md mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-800">
+        <div class="text-center mb-6">
+          <span class="text-xs font-black uppercase tracking-widest text-red-600">Espace Membre</span>
+          <h2 class="text-2xl font-black text-white mt-1">Se connecter</h2>
+          <p class="text-xs text-neutral-400 mt-1">Entrez vos identifiants SiteparrieurOraS.</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-neutral-300 mb-1.5">Adresse Email</label>
+            <input id="login-email" type="email" required placeholder="exemple@gmail.com"
+                   class="w-full bg-black border border-neutral-700 focus:border-red-600 rounded-xl px-4 py-3 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-neutral-300 mb-1.5">Mot de passe</label>
+            <input id="login-password" type="password" minlength="6" required placeholder="••••••"
+                   class="w-full bg-black border border-neutral-700 focus:border-red-600 rounded-xl px-4 py-3 text-sm text-white outline-none" />
+          </div>
+          <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-3.5 rounded-xl text-sm uppercase tracking-wider transition shadow-lg">
+            Entrer sur le site
+          </button>
+        </form>
+
+        <div class="mt-6 text-center text-xs text-neutral-400">
+          Pas encore de compte ?
+          <button onclick="switchView('register')" class="text-white font-bold underline hover:text-red-500 ml-1">Créer un compte</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 4 : PAIEMENT FLOOZ TOGO + ENVOI CAPTURE WHATSAPP DIRECT -->
+    <section id="view-payment" class="hidden max-w-2xl mx-auto space-y-6">
+      <div id="payment-status-banner" class="bg-red-600/15 border border-red-600 rounded-2xl p-5 flex items-start gap-4">
+        <div class="text-2xl">⏳</div>
+        <div>
+          <h2 class="font-black text-base sm:text-lg text-white uppercase">Activation requise avant d'accéder au site</h2>
+          <p id="payment-status-text" class="text-xs sm:text-sm text-neutral-300 mt-1">
+            Bienvenue <strong id="pay-user-name" class="text-white">Membre</strong> ! Vous devez d'abord payer <strong class="text-white">500 FCFA par jour</strong> ou <strong class="text-white">3 000 FCFA pour 1 semaine</strong> avant d'accéder aux pronostics VIP.
+          </p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8 border border-neutral-800 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-800 pb-4">
+          <div>
+            <span class="bg-red-600 text-white text-[11px] font-black uppercase px-2.5 py-1 rounded">Dépôt Flooz Togo</span>
+            <h3 class="text-xl font-black text-white mt-2">Numéros & Codes Directs</h3>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="block text-xs text-neutral-400">Tarifs d'accès VIP</span>
+            <span class="font-black text-white text-sm">500 FCFA / Jour • 3 000 FCFA / Semaine</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-black border border-neutral-800 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] uppercase text-neutral-400 font-bold">Numéro Flooz Local</span>
+              <p class="text-xl font-black text-white tracking-wider mt-0.5">79817400</p>
+            </div>
+            <button onclick="copyText('79817400', 'Numéro 79817400 copié !')" class="bg-white hover:bg-neutral-200 text-black font-black text-xs px-3.5 py-2 rounded-xl uppercase transition">
+              Copier
+            </button>
+          </div>
+
+          <div class="bg-black border border-neutral-800 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] uppercase text-neutral-400 font-bold">Format International</span>
+              <p class="text-xl font-black text-white tracking-wider mt-0.5">+22879817400</p>
+            </div>
+            <button onclick="copyText('+22879817400', 'Numéro +22879817400 copié !')" class="bg-white hover:bg-neutral-200 text-black font-black text-xs px-3.5 py-2 rounded-xl uppercase transition">
+              Copier
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-xs font-bold uppercase text-neutral-300">
+            Choisissez le correspondant et copiez le code direct à coller dans votre clavier d'appel / contact :
+          </p>
+
+          <div class="bg-neutral-900/90 border border-neutral-700 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase">Pass 24 Heures</span>
+                <span class="font-black text-white text-base">500 FCFA / Jour</span>
+              </div>
+              <p class="text-xs text-neutral-400 mt-1">Code USSD Flooz Togo : <code class="text-white font-mono bg-black px-2 py-0.5 rounded">*155*1*1*79817400*500#</code></p>
+            </div>
+            <button onclick="copyText('*155*1*1*79817400*500#', 'Code Flooz 500 FCFA copié ! Collez-le dans vos appels.')" class="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-4 py-2.5 rounded-xl uppercase transition">
+              Copier le code 500F
+            </button>
+          </div>
+
+          <div class="bg-neutral-900/90 border border-neutral-700 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-white text-black text-[10px] font-black px-2 py-0.5 rounded uppercase">Pass 1 Semaine (7 Jours)</span>
+                <span class="font-black text-white text-base">3 000 FCFA / Semaine</span>
+              </div>
+              <p class="text-xs text-neutral-400 mt-1">Code USSD Flooz Togo : <code class="text-white font-mono bg-black px-2 py-0.5 rounded">*155*1*1*79817400*3000#</code></p>
+            </div>
+            <button onclick="copyText('*155*1*1*79817400*3000#', 'Code Flooz 3000 FCFA copié ! Collez-le dans vos appels.')" class="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-4 py-2.5 rounded-xl uppercase transition">
+              Copier le code 3000F
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white text-black rounded-2xl p-4 border-l-4 border-red-600">
+          <p class="text-xs sm:text-sm font-extrabold leading-relaxed">
+            ⚠️ IMPORTANT : Ils doivent payer d'abord par jour <span class="text-red-600 underline">500 FR</span> (ou <span class="text-red-600 underline">3 000 FR</span> pour 1 semaine) avant d'y accéder au site. Dès que votre dépôt est reçu sur le <span class="font-black">79817400</span>, envoyez votre capture sur WhatsApp pour validation rapide.
+          </p>
+        </div>
+
+        <!-- SIGNALER PAIEMENT & ENVOYER CAPTURE DIRECTEMENT SUR WHATSAPP -->
+        <div class="pt-3 flex flex-col gap-3 border-t border-neutral-800">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            <select id="user-selected-plan" class="bg-black border border-neutral-700 text-white text-xs font-bold rounded-xl px-3 py-3 outline-none">
+              <option value="1_day">J'ai payé 500 FCFA (1 Jour)</option>
+              <option value="7_days">J'ai payé 3 000 FCFA (1 Semaine)</option>
+            </select>
+
+            <button onclick="sendPaymentProofWhatsApp()" class="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-4 py-3 rounded-xl uppercase transition flex items-center justify-center gap-2 shadow-lg">
+              <span>📸</span> Envoyer capture sur WhatsApp
+            </button>
+
+            <button onclick="notifyPaymentSent()" class="bg-white hover:bg-neutral-200 text-black font-black text-xs px-4 py-3 rounded-xl uppercase transition">
+              Signaler ici
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] text-neutral-400">WhatsApp Admin : <strong class="text-white">+22879817400</strong></span>
+            <button onclick="refreshUserStatus()" class="text-xs font-bold text-red-500 hover:text-red-400 underline">
+              ↻ Vérifier si mon accès est validé
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 5 : ESPACE VIP MEMBRE VALIDÉ + CONSTRUCTEUR DE COMBINÉ -->
+    <section id="view-vip" class="hidden space-y-8">
+      <div class="glass-card rounded-3xl p-5 sm:p-6 border border-red-600/50 flex flex-col md:flex-row items-center justify-between gap-4 red-glow">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center font-black text-xl">
+            ⚡
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="bg-white text-black text-[10px] font-black uppercase px-2 py-0.5 rounded">Compte VIP Actif</span>
+              <span id="vip-plan-badge" class="text-xs text-red-500 font-bold uppercase">Pass Actif</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-white mt-0.5">Bienvenue, <span id="vip-user-name">Parieur</span></h2>
+          </div>
+        </div>
+
+        <div class="bg-black border border-neutral-800 rounded-2xl px-5 py-3 text-center w-full md:w-auto">
+          <span class="block text-[10px] uppercase tracking-widest text-neutral-400 font-bold">Temps restant avant renouvellement</span>
+          <div id="vip-countdown" class="text-xl sm:text-2xl font-black font-mono text-red-500 mt-0.5">
+            00j 00h 00m 00s
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRE CONSTRUCTEUR DE COMBINÉ POUR LE PARIEUR -->
+      <div class="bg-white text-black rounded-2xl p-4 sm:p-5 border-2 border-red-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <span class="bg-red-600 text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded">Mon Ticket Combiné</span>
+          <h3 class="text-base sm:text-lg font-black mt-1">
+            Sélection : <span id="builder-count" class="text-red-600">0</span> match(s) • Cote Totale : <span id="builder-total-odd" class="text-red-600 text-xl">1.00</span>
+          </h3>
+          <p id="builder-preview" class="text-xs text-neutral-700 mt-0.5">Cochez les matchs ci-dessous pour composer votre propre combiné et copier le ticket.</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button onclick="copyBuilderSlip()" class="flex-1 sm:flex-initial bg-black hover:bg-neutral-800 text-white font-black text-xs px-4 py-3 rounded-xl uppercase transition">
+            Copier mon combiné
+          </button>
+          <button onclick="clearBuilderSlip()" class="bg-neutral-200 hover:bg-neutral-300 text-black font-bold text-xs px-3 py-3 rounded-xl uppercase transition">
+            Vider
+          </button>
+        </div>
+      </div>
+
+      <!-- ONGLETS DES 3 SECTIONS VIP -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button onclick="switchVipTab('montante')" id="tab-btn-montante" class="vip-tab-btn bg-red-600 text-white font-black py-3.5 px-4 rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition text-center">
+          📈 Palier Montante du Jour
+        </button>
+        <button onclick="switchVipTab('safe')" id="tab-btn-safe" class="vip-tab-btn bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-neutral-800 font-black py-3.5 px-4 rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition text-center">
+          🛡️ Coupon Safe (1.55 – 3.00)
+        </button>
+        <button onclick="switchVipTab('fun')" id="tab-btn-fun" class="vip-tab-btn bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-neutral-800 font-black py-3.5 px-4 rounded-2xl text-xs sm:text-sm uppercase tracking-wider transition text-center">
+          🔥 Combiné Fun (10 – 100)
+        </button>
+      </div>
+
+      <!-- ONGLET 1 : PALIER MONTANTE -->
+      <div id="vip-panel-montante" class="vip-panel space-y-4">
+        <div class="glass-card rounded-3xl p-6 border border-neutral-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-neutral-800">
+            <div>
+              <span class="text-xs font-black uppercase text-red-600">Stratégie Progressive</span>
+              <h3 class="text-xl font-black text-white">Palier Montante Quotidien</h3>
+            </div>
+            <div class="bg-white text-black font-black px-4 py-2 rounded-xl text-sm">
+              Cote Totale Palier : <span id="montante-total-odd" class="text-red-600">1.00</span>
+            </div>
+          </div>
+          <div id="montante-matches-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- ONGLET 2 : COUPON SAFE (1.55 A 3.00) -->
+      <div id="vip-panel-safe" class="vip-panel hidden space-y-4">
+        <div class="glass-card rounded-3xl p-6 border border-neutral-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-neutral-800">
+            <div>
+              <span class="text-xs font-black uppercase text-red-600">Haute Probabilité • Match Simple ou Combiné</span>
+              <h3 class="text-xl font-black text-white">Coupon Safe du Jour (1.55 à 3.00)</h3>
+            </div>
+            <div class="bg-white text-black font-black px-4 py-2 rounded-xl text-sm">
+              Cote Safe : <span id="safe-total-odd" class="text-red-600">1.00</span>
+            </div>
+          </div>
+          <div id="safe-matches-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- ONGLET 3 : COMBINÉ FUN (10 A 100) + ALERTE RISQUE + BOUTON FORCER -->
+      <div id="vip-panel-fun" class="vip-panel hidden space-y-4">
+        <div class="glass-card rounded-3xl p-6 border border-neutral-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-neutral-800">
+            <div>
+              <span class="text-xs font-black uppercase text-red-600">Grosse Cote • 10.00 à 100.00</span>
+              <h3 class="text-xl font-black text-white">Combiné Fun du Jour</h3>
+            </div>
+            <div id="fun-odd-badge" class="bg-white text-black font-black px-4 py-2 rounded-xl text-sm">
+              Cote Combinée : <span id="fun-total-odd" class="text-red-600">1.00</span>
+            </div>
+          </div>
+
+          <div id="fun-risky-warning" class="hidden bg-red-600/15 border-2 border-red-600 rounded-2xl p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-full bg-red-600 text-white flex items-center justify-center mx-auto text-2xl font-black">
+              ⚠️
+            </div>
+            <h4 class="text-xl font-black text-white uppercase">Pas de coupon sûr aujourd'hui</h4>
+            <p class="text-sm text-neutral-300 max-w-xl mx-auto leading-relaxed">
+              Les cotes entre <strong class="text-white">10 et 100</strong> sont jugées trop risquées aujourd'hui. <strong class="text-red-500">C'est le jour où vous ne devez pas jouer ce combiné</strong> sauf si vous forcez l'affichage ci-dessous.
+            </p>
+            <div class="pt-2">
+              <button onclick="forceShowRiskyCoupon()" class="bg-white hover:bg-neutral-200 text-black font-black text-xs sm:text-sm px-6 py-3.5 rounded-xl uppercase tracking-wider transition shadow-lg">
+                ⚠️ Je veux quand même voir le coupon risqué (Forcer)
+              </button>
+            </div>
+          </div>
+
+          <div id="fun-matches-container" class="space-y-3">
+            <div id="fun-forced-banner" class="hidden bg-red-600 text-white text-xs font-black uppercase px-4 py-2.5 rounded-xl mb-3 text-center">
+              ⚠️ ATTENTION : Vous avez forcé l'affichage. L'IA déconseille de miser gros aujourd'hui !
+            </div>
+            <div id="fun-matches-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 6 : PANNEAU ADMINISTRATEUR SECRET -->
+    <section id="view-admin" class="hidden space-y-8">
+      <div class="bg-white text-black rounded-3xl p-6 sm:p-8 border-4 border-red-600 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-red-600 text-white text-[11px] font-black uppercase px-3 py-1 rounded">Mode Administrateur Privé</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-2">Tableau de Bord — SiteparrieurOraS</h2>
+          <p class="text-xs sm:text-sm text-neutral-700 mt-1">
+            Publiez vos vrais matchs & cotes du jour, validez les paiements Flooz (500F / 3000F) et gérez les membres.
+          </p>
+        </div>
+        <button onclick="exitAdminMode()" class="bg-black hover:bg-neutral-800 text-white font-black text-xs px-5 py-3 rounded-xl uppercase">
+          Quitter Admin
+        </button>
+      </div>
+
+      <!-- FORMULAIRE DE PUBLICATION MANUELLE DE VRAIS MATCHS & COTES -->
+      <div class="glass-card rounded-3xl p-6 border-2 border-red-600/70 space-y-5">
+        <div>
+          <span class="bg-red-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded">Publication Directe</span>
+          <h3 class="text-xl font-black text-white mt-2">⚽ Publier un Vrai Match & Cote du Jour</h3>
+          <p class="text-xs text-neutral-400 mt-0.5">
+            Saisissez le vrai match et la cote exacte : il s'affiche aussitôt dans l'espace VIP des membres pour qu'ils parient ou composent leur combiné.
+          </p>
+        </div>
+
+        <form onsubmit="publishRealMatch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-neutral-400 mb-1">Catégorie</label>
+            <select id="real-category" class="w-full bg-black border border-neutral-700 text-white text-xs font-bold rounded-xl px-3 py-3 outline-none">
+              <option value="montante">Palier Montante</option>
+              <option value="safe">Coupon Safe (1.55–3.00)</option>
+              <option value="fun">Combiné Fun (10–100)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-neutral-400 mb-1">Compétition / Ligue</label>
+            <input id="real-league" type="text" required placeholder="Ex: Premier League"
+                   class="w-full bg-black border border-neutral-700 text-white text-xs rounded-xl px-3 py-3 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-neutral-400 mb-1">Équipes / Match</label>
+            <input id="real-match" type="text" required placeholder="Ex: Arsenal vs Chelsea"
+                   class="w-full bg-black border border-neutral-700 text-white text-xs rounded-xl px-3 py-3 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-neutral-400 mb-1">Votre Pronostic</label>
+            <input id="real-pick" type="text" required placeholder="Ex: Victoire Arsenal ou +1.5"
+                   class="w-full bg-black border border-neutral-700 text-white text-xs rounded-xl px-3 py-3 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-neutral-400 mb-1">Cote Réelle (Ex: 1.75)</label>
+            <input id="real-odd" type="number" step="0.01" min="1.01" required placeholder="1.75"
+                   class="w-full bg-black border border-neutral-700 text-white text-xs font-mono font-bold rounded-xl px-3 py-3 outline-none" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-5 flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+            <button type="button" onclick="toggleFunRiskMode()" class="w-full sm:w-auto bg-neutral-800 hover:bg-neutral-700 text-white font-bold py-3 px-4 rounded-xl text-xs uppercase transition">
+              Mode Fun : <span id="admin-fun-status-label" class="text-red-400">Jour Risqué</span>
+            </button>
+            <button type="submit" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-black py-3 px-6 rounded-xl text-xs uppercase tracking-wider shadow-lg transition">
+              + Publier ce match sur le site
+            </button>
+          </div>
+        </form>
+
+        <div class="pt-4 border-t border-neutral-800 space-y-2">
+          <h4 class="text-xs font-black uppercase text-neutral-300">Matchs actuellement publiés (cliquez Supprimer pour retirer un match) :</h4>
+          <div id="admin-matches-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- GESTION DES UTILISATEURS & VALIDATION DES PAIEMENTS -->
+      <div class="glass-card rounded-3xl p-6 border border-neutral-800 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-800 pb-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-white">👥 Gestion des Parieurs & Validation d'Accès</h3>
+            <p class="text-xs text-neutral-400">Validez après dépôt Flooz sur le 79817400 (1 jour ou 7 jours), bloquez ou supprimez.</p>
+          </div>
+          <span id="admin-users-count" class="bg-red-600 text-white text-xs font-black px-3 py-1.5 rounded-lg self-start">
+            0 Utilisateur(s)
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-neutral-800 text-[11px] uppercase text-neutral-400">
+                <th class="py-3 px-3">Parieur</th>
+                <th class="py-3 px-3">Forfait / Statut</th>
+                <th class="py-3 px-3">Temps Restant</th>
+                <th class="py-3 px-3 text-right">Actions de Contrôle</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody" class="divide-y divide-neutral-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AJOUTER UN TICKET GAGNANT RÉEL SUR LA VITRINE PUBLIQUE -->
+      <div class="glass-card rounded-3xl p-6 border border-neutral-800 space-y-4">
+        <h3 class="text-lg font-black text-white">🏆 Ajouter un Combiné Gagné (Vitrine Publique)</h3>
+        <form onsubmit="addPublicWinningTicket(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="win-title" type="text" required placeholder="Ex: Combiné Europe 6 Matchs"
+                   class="bg-black border border-neutral-700 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+            <input id="win-odd" type="text" required placeholder="Cote totale (Ex: 58.40)"
+                   class="bg-black border border-neutral-700 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+          </div>
+          <input id="win-matches" type="text" required placeholder="Ex: Real Madrid (1), Arsenal (1), Inter (+1.5)..."
+                 class="w-full bg-black border border-neutral-700 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+          <button type="submit" class="w-full bg-white hover:bg-neutral-200 text-black font-black py-3 rounded-xl text-xs uppercase tracking-wider transition">
+            + Publier sur l'accueil public
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-neutral-900 bg-black py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
+      <p>© <span id="year-now">2026</span> <strong class="text-white">SiteparrieurOraS</strong>. Tous droits réservés.</p>
+      <p>Paiements officiels : <span class="text-neutral-300 font-semibold">Flooz Togo (79817400)</span> • Jouez de manière responsable.</p>
+    </div>
+  </footer>
+
+  <script>
+    const ADMIN_EMAIL = 'admin@siteparrieuroras.tg';
+    const ADMIN_PASS = 'ORAS7981ADMIN';
+    const ADMIN_PIN = '7981228';
+    const SECRET_KEYWORD = 'ORAS7981';
+    const ADMIN_WHATSAPP = '22879817400';
+
+    const STORAGE_USERS = 'oras_users_v3';
+    const STORAGE_SESSION = 'oras_session_v3';
+    const STORAGE_BOARD = 'oras_board_v3';
+    const STORAGE_WINS = 'oras_wins_v3';
+
+    let users = JSON.parse(localStorage.getItem(STORAGE_USERS)) || [];
+    let currentSession = JSON.parse(localStorage.getItem(STORAGE_SESSION)) || null;
+    let selectedSlipIds = [];
+
+    let boardData = JSON.parse(localStorage.getItem(STORAGE_BOARD)) || {
+      montante: [],
+      safe: [],
+      fun: {
+        isTooRiskyToday: true,
+        matches: []
+      }
+    };
+
+    let winningTickets = JSON.parse(localStorage.getItem(STORAGE_WINS)) || [
+      {
+        id: 'w1',
+        title: 'Combiné Week-End Élite',
+        odd: '42.80',
+        date: 'Validé',
+        summary: 'Tickets combinés gagnants vérifiés par SiteparrieurOraS.'
+      },
+      {
+        id: 'w2',
+        title: 'Ticket Combiné Soirée',
+        odd: '18.45',
+        date: 'Validé',
+        summary: 'Combinés encaissés par nos membres VIP.'
+      },
+      {
+        id: 'w3',
+        title: 'Mega Combiné Spécial',
+        odd: '74.10',
+        date: 'Validé',
+        summary: 'Grosse cote combinée validée.'
+      }
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('year-now').textContent = new Date().getFullYear();
+      renderPublicWinningTickets();
+      routeUser();
+      setInterval(() => updateLiveCountdowns(), 1000);
+    });
+
+    // --- PARTAGE DU LIEN PERSONNEL (WHATSAPP / TELEGRAM / FACEBOOK) ---
+    function getPersonalSiteLink() {
+      return window.location.href;
+    }
+
+    function shareSiteTo(platform) {
+      const url = encodeURIComponent(getPersonalSiteLink());
+      const text = encodeURIComponent('Rejoins SiteparrieurOraS pour les pronostics, paliers montante, coupons Safe et combinés Fun ! Lien : ');
+      let shareUrl = '';
+
+      if (platform === 'whatsapp') {
+        shareUrl = `https://wa.me/?text=${text}${url}`;
+      } else if (platform === 'telegram') {
+        shareUrl = `https://t.me/share/url?url=${url}&text=${text}`;
+      } else if (platform === 'facebook') {
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+      }
+
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyPersonalLink() {
+      copyText(getPersonalSiteLink(), 'Lien personnel du site copié !');
+    }
+
+    // --- ENVOI CAPTURE & SIGNALEMENT DIRECT SUR WHATSAPP ADMIN ---
+    function sendPaymentProofWhatsApp() {
+      const user = users.find(u => u.id === currentSession?.userId);
+      const planSelect = document.getElementById('user-selected-plan');
+      const planText = planSelect.value === '7_days' ? '1 Semaine (3 000 FCFA)' : '1 Jour (500 FCFA)';
+
+      if (user) {
+        user.paymentNotified = true;
+        user.planLabel = 'Capture envoyée WhatsApp • ' + planText;
+        if (user.status === 'blocked') user.status = 'pending';
+        saveUsers();
+        renderPaymentPage(user);
+      }
+
+      const memberName = user ? user.name : 'Nouveau Membre';
+      const memberEmail = user ? user.email : 'Non précisé';
+      const message = encodeURIComponent(
+        `Bonjour Admin SiteparrieurOraS,\n` +
+        `Je viens d'effectuer mon dépôt Flooz Togo sur le 79817400 pour le forfait : ${planText}.\n` +
+        `Nom : ${memberName}\n` +
+        `Email : ${memberEmail}\n` +
+        `Je vous joins la capture de paiement juste après ce message pour validation de mon accès.`
+      );
+
+      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${message}`, '_blank', 'noopener,noreferrer');
+      showToast('WhatsApp ouvert ! Joignez votre capture et envoyez.');
+    }
+
+    // --- ACCÈS SECRET ADMIN ---
+    let keyBuffer = '';
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key.length === 1) {
+        keyBuffer = (keyBuffer + e.key.toUpperCase()).slice(-SECRET_KEYWORD.length);
+        if (keyBuffer === SECRET_KEYWORD) {
+          keyBuffer = '';
+          openSecretModal();
+        }
+      }
+    });
+
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+    function handleSecretLogoTap() {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        openSecretModal();
+        return;
+      }
+      logoTapTimer = setTimeout(() => {
+        if (logoTapCount < 5) routeUser();
+        logoTapCount = 0;
+      }, 450);
+    }
+
+    function openSecretModal() {
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('secret-admin-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+    }
+
+    function closeSecretModal() {
+      document.getElementById('secret-admin-modal').classList.add('hidden');
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      if (document.getElementById('admin-pin-input').value.trim() === ADMIN_PIN) {
+        closeSecretModal();
+        currentSession = { role: 'admin', email: ADMIN_EMAIL, name: 'Administrateur OraS' };
+        localStorage.setItem(STORAGE_SESSION, JSON.stringify(currentSession));
+        showToast('Accès Administrateur OraS déverrouillé !');
+        routeUser();
+      } else {
+        showToast('Code PIN incorrect.', true);
+      }
+    }
+
+    function exitAdminMode() {
+      currentSession = null;
+      localStorage.removeItem(STORAGE_SESSION);
+      showToast('Mode administrateur verrouillé.');
+      routeUser();
+    }
+
+    // --- ROUTAGE ---
+    function routeUser() {
+      renderNavbar();
+      ['view-public', 'view-register', 'view-login', 'view-payment', 'view-vip', 'view-admin'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      if (!currentSession) {
+        document.getElementById('view-public').classList.remove('hidden');
+        return;
+      }
+
+      if (currentSession.role === 'admin') {
+        document.getElementById('view-admin').classList.remove('hidden');
+        renderAdminDashboard();
+        return;
+      }
+
+      const user = users.find(u => u.id === currentSession.userId);
+      if (!user) {
+        currentSession = null;
+        localStorage.removeItem(STORAGE_SESSION);
+        document.getElementById('view-public').classList.remove('hidden');
+        renderNavbar();
+        return;
+      }
+
+      const now = Date.now();
+      if (user.status === 'active' && user.expiresAt && now >= user.expiresAt) {
+        user.status = 'expired';
+        saveUsers();
+      }
+
+      if (user.status === 'active' && user.expiresAt > now) {
+        document.getElementById('view-vip').classList.remove('hidden');
+        renderVipDashboard(user);
+      } else {
+        document.getElementById('view-payment').classList.remove('hidden');
+        renderPaymentPage(user);
+      }
+    }
+
+    function switchView(viewName) {
+      ['view-public', 'view-register', 'view-login', 'view-payment', 'view-vip', 'view-admin'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('view-' + viewName).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavbar() {
+      const container = document.getElementById('nav-actions');
+      if (!currentSession) {
+        container.innerHTML = `
+          <button onclick="switchView('login')" class="text-xs sm:text-sm font-bold text-neutral-300 hover:text-white px-3 py-2 transition">Connexion</button>
+          <button onclick="switchView('register')" class="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-black px-4 py-2 rounded-xl uppercase transition">S'inscrire</button>
+        `;
+        return;
+      }
+      if (currentSession.role === 'admin') {
+        container.innerHTML = `
+          <span class="bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded uppercase">Admin OraS</span>
+          <button onclick="exitAdminMode()" class="bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Déconnexion</button>
+        `;
+        return;
+      }
+      const user = users.find(u => u.id === currentSession.userId);
+      container.innerHTML = `
+        <span class="hidden sm:inline text-xs font-bold text-neutral-300">👤 ${user ? escapeHtml(user.name) : 'Membre'}</span>
+        <button onclick="logoutUser()" class="bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">Déconnexion</button>
+      `;
+    }
+
+    // --- AUTH ---
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+
+      if (password.length < 6) {
+        showToast('Le mot de passe doit contenir au moins 6 caractères.', true);
+        return;
+      }
+      if (email === ADMIN_EMAIL || users.some(u => u.email === email)) {
+        showToast('Cette adresse email est déjà utilisée.', true);
+        return;
+      }
+
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name,
+        email,
+        password,
+        status: 'pending',
+        planLabel: 'En attente de dépôt',
+        paymentNotified: false,
+        expiresAt: null,
+        createdAt: Date.now()
+      };
+
+      users.push(newUser);
+      saveUsers();
+      currentSession = { role: 'user', userId: newUser.id };
+      localStorage.setItem(STORAGE_SESSION, JSON.stringify(currentSession));
+      showToast('Compte créé ! Effectuez votre dépôt Flooz pour entrer.');
+      routeUser();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
+        currentSession = { role: 'admin', email: ADMIN_EMAIL, name: 'Administrateur OraS' };
+        localStorage.setItem(STORAGE_SESSION, JSON.stringify(currentSession));
+        showToast('Bienvenue dans votre espace Administrateur OraS !');
+        routeUser();
+        return;
+      }
+
+      const user = users.find(u => u.email === email && u.password === password);
+      if (!user) {
+        showToast('Email ou mot de passe incorrect.', true);
+        return;
+      }
+
+      currentSession = { role: 'user', userId: user.id };
+      localStorage.setItem(STORAGE_SESSION, JSON.stringify(currentSession));
+      showToast('Connexion réussie !');
+      routeUser();
+    }
+
+    function logoutUser() {
+      currentSession = null;
+      localStorage.removeItem(STORAGE_SESSION);
+      showToast('Vous êtes déconnecté.');
+      routeUser();
+    }
+
+    // --- PAIEMENT FLOOZ ---
+    function renderPaymentPage(user) {
+      document.getElementById('pay-user-name').textContent = user.name;
+      const bannerTitle = document.querySelector('#payment-status-banner h2');
+      const statusText = document.getElementById('payment-status-text');
+
+      if (user.status === 'blocked') {
+        bannerTitle.textContent = 'Compte Bloqué par l’Administrateur';
+        statusText.innerHTML = `Votre accès a été suspendu ou refusé. Payez d'abord <strong class="text-white">500 FCFA/jour</strong> ou <strong class="text-white">3 000 FCFA/semaine</strong> sur le <strong class="text-white">79817400</strong> pour demander la réouverture.`;
+      } else if (user.status === 'expired') {
+        bannerTitle.textContent = 'Votre abonnement VIP est expiré';
+        statusText.innerHTML = `Renouvelez votre pass (<strong class="text-white">500 FCFA pour 1 jour</strong> ou <strong class="text-white">3 000 FCFA pour 1 semaine</strong>) pour réactiver votre compte.`;
+      } else if (user.paymentNotified) {
+        bannerTitle.textContent = 'Paiement signalé — Vérification en cours';
+        statusText.innerHTML = `Notification reçue (<strong class="text-white">${escapeHtml(user.planLabel)}</strong>). L'administrateur vérifie votre dépôt sur le <strong class="text-white">79817400</strong>.`;
+      } else {
+        bannerTitle.textContent = 'Activation requise avant d’accéder au site';
+        statusText.innerHTML = `Bienvenue <strong class="text-white">${escapeHtml(user.name)}</strong> ! Vous devez d'abord payer <strong class="text-white">500 FCFA par jour</strong> ou <strong class="text-white">3 000 FCFA pour 1 semaine</strong> avant d'accéder au site.`;
+      }
+    }
+
+    function notifyPaymentSent() {
+      const user = users.find(u => u.id === currentSession.userId);
+      if (!user) return;
+      const plan = document.getElementById('user-selected-plan').value;
+      user.paymentNotified = true;
+      user.planLabel = plan === '7_days' ? 'Demande Pass 1 Semaine (3 000 FCFA)' : 'Demande Pass 1 Jour (500 FCFA)';
+      if (user.status === 'blocked') user.status = 'pending';
+      saveUsers();
+      renderPaymentPage(user);
+      showToast('Notification envoyée ! L’administrateur va valider votre dépôt.');
+    }
+
+    function refreshUserStatus() {
+      users = JSON.parse(localStorage.getItem(STORAGE_USERS)) || [];
+      routeUser();
+      showToast('Statut actualisé.');
+    }
+
+    // --- ESPACE VIP & CONSTRUCTEUR DE COMBINÉ ---
+    function calcCombinedOdd(list) {
+      if (!list || list.length === 0) return '1.00';
+      return list.reduce((acc, m) => acc * parseFloat(m.odd), 1).toFixed(2);
+    }
+
+    function renderVipDashboard(user) {
+      document.getElementById('vip-user-name').textContent = user.name;
+      document.getElementById('vip-plan-badge').textContent = user.planLabel || 'Pass VIP Actif';
+
+      document.getElementById('montante-total-odd').textContent = calcCombinedOdd(boardData.montante);
+      document.getElementById('montante-matches-list').innerHTML = boardData.montante.length
+        ? boardData.montante.map(m => renderMatchCard(m)).join('')
+        : '<p class="text-xs text-neutral-400 py-4">Aucun match Palier Montante publié pour le moment.</p>';
+
+      document.getElementById('safe-total-odd').textContent = calcCombinedOdd(boardData.safe);
+      document.getElementById('safe-matches-list').innerHTML = boardData.safe.length
+        ? boardData.safe.map(m => renderMatchCard(m)).join('')
+        : '<p class="text-xs text-neutral-400 py-4">Aucun Coupon Safe publié pour le moment.</p>';
+
+      document.getElementById('fun-total-odd').textContent = calcCombinedOdd(boardData.fun.matches);
+      document.getElementById('fun-matches-list').innerHTML = boardData.fun.matches.length
+        ? boardData.fun.matches.map(m => renderMatchCard(m)).join('')
+        : '<p class="text-xs text-neutral-400 py-4">Aucun match Combiné Fun publié pour le moment.</p>';
+
+      const warningBox = document.getElementById('fun-risky-warning');
+      const matchesBox = document.getElementById('fun-matches-container');
+      const forcedBanner = document.getElementById('fun-forced-banner');
+      const oddBadge = document.getElementById('fun-odd-badge');
+
+      if (boardData.fun.isTooRiskyToday) {
+        warningBox.classList.remove('hidden');
+        matchesBox.classList.add('hidden');
+        forcedBanner.classList.add('hidden');
+        oddBadge.classList.add('hidden');
+      } else {
+        warningBox.classList.add('hidden');
+        matchesBox.classList.remove('hidden');
+        forcedBanner.classList.add('hidden');
+        oddBadge.classList.remove('hidden');
+      }
+
+      updateBuilderSummary();
+      updateLiveCountdowns();
+    }
+
+    function forceShowRiskyCoupon() {
+      document.getElementById('fun-risky-warning').classList.add('hidden');
+      document.getElementById('fun-matches-container').classList.remove('hidden');
+      document.getElementById('fun-forced-banner').classList.remove('hidden');
+      document.getElementById('fun-odd-badge').classList.remove('hidden');
+      showToast('Coupon risqué affiché.');
+    }
+
+    function renderMatchCard(m) {
+      const checked = selectedSlipIds.includes(m.id) ? 'checked' : '';
+      return `
+        <div class="bg-black border border-neutral-800 hover:border-red-600/60 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+          <div class="flex items-start gap-3">
+            <input type="checkbox" ${checked} onchange="toggleMatchInSlip('${m.id}')"
+                   class="mt-1 w-4 h-4 accent-red-600 cursor-pointer rounded" title="Ajouter à mon combiné" />
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-wider text-red-500">${escapeHtml(m.league)}</span>
+              <h4 class="text-sm sm:text-base font-black text-white mt-0.5">${escapeHtml(m.match)}</h4>
+              <p class="text-xs text-neutral-300 mt-0.5">Pronostic : <strong class="text-white">${escapeHtml(m.pick)}</strong></p>
+            </div>
+          </div>
+          <div class="bg-neutral-900 border border-neutral-700 px-4 py-2 rounded-xl text-center self-start sm:self-center">
+            <span class="block text-[9px] uppercase text-neutral-400 font-bold">Cote</span>
+            <span class="text-base font-black text-red-500">${parseFloat(m.odd).toFixed(2)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function getAllPublishedMatches() {
+      return [
+        ...boardData.montante,
+        ...boardData.safe,
+        ...boardData.fun.matches
+      ];
+    }
+
+    function toggleMatchInSlip(matchId) {
+      if (selectedSlipIds.includes(matchId)) {
+        selectedSlipIds = selectedSlipIds.filter(id => id !== matchId);
+      } else {
+        selectedSlipIds.push(matchId);
+      }
+      updateBuilderSummary();
+    }
+
+    function clearBuilderSlip() {
+      selectedSlipIds = [];
+      updateBuilderSummary();
+      const user = users.find(u => u.id === currentSession?.userId);
+      if (user) renderVipDashboard(user);
+    }
+
+    function updateBuilderSummary() {
+      const all = getAllPublishedMatches();
+      const picked = all.filter(m => selectedSlipIds.includes(m.id));
+      document.getElementById('builder-count').textContent = picked.length;
+      document.getElementById('builder-total-odd').textContent = calcCombinedOdd(picked);
+      document.getElementById('builder-preview').textContent = picked.length
+        ? picked.map(m => `${m.match} (${m.pick} @${parseFloat(m.odd).toFixed(2)})`).join(' • ')
+        : 'Cochez les matchs ci-dessous pour composer votre propre combiné et copier le ticket.';
+    }
+
+    function copyBuilderSlip() {
+      const all = getAllPublishedMatches();
+      const picked = all.filter(m => selectedSlipIds.includes(m.id));
+      if (!picked.length) {
+        showToast('Cochez au moins un match pour copier votre combiné.', true);
+        return;
+      }
+      const text = `SiteparrieurOraS — Combiné (${picked.length} matchs, Cote ${calcCombinedOdd(picked)}) :\n` +
+        picked.map(m => `- ${m.match} : ${m.pick} [Cote ${parseFloat(m.odd).toFixed(2)}]`).join('\n');
+      copyText(text, 'Votre combiné a été copié !');
+    }
+
+    function switchVipTab(tab) {
+      document.querySelectorAll('.vip-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('vip-panel-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.vip-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-red-600', 'text-white');
+        btn.classList.add('bg-neutral-900', 'text-neutral-300', 'border', 'border-neutral-800');
+      });
+
+      const activeBtn = document.getElementById('tab-btn-' + tab);
+      activeBtn.classList.remove('bg-neutral-900', 'text-neutral-300', 'border', 'border-neutral-800');
+      activeBtn.classList.add('bg-red-600', 'text-white');
+    }
+
+    // --- COMPTEUR EN TEMPS RÉEL ---
+    function formatRemaining(ms) {
+      if (ms <= 0) return 'Expiré (00h 00m 00s)';
+      const totalSec = Math.floor(ms / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return `${days}j ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
+    }
+
+    function updateLiveCountdowns() {
+      const now = Date.now();
+      let statusChanged = false;
+      users.forEach(u => {
+        if (u.status === 'active' && u.expiresAt && now >= u.expiresAt) {
+          u.status = 'expired';
+          statusChanged = true;
+        }
+      });
+      if (statusChanged) {
+        saveUsers();
+        if (currentSession && currentSession.role === 'user') {
+          routeUser();
+          return;
+        }
+      }
+      if (currentSession && currentSession.role === 'user') {
+        const user = users.find(u => u.id === currentSession.userId);
+        if (user && user.status === 'active' && user.expiresAt) {
+          const el = document.getElementById('vip-countdown');
+          if (el) el.textContent = formatRemaining(user.expiresAt - now);
+        }
+      }
+      if (currentSession && currentSession.role === 'admin') {
+        users.forEach(u => {
+          const cell = document.getElementById(`admin-timer-${u.id}`);
+          if (cell) {
+            if (u.status === 'active' && u.expiresAt) {
+              cell.textContent = formatRemaining(u.expiresAt - now);
+              cell.className = 'py-3 px-3 font-mono text-xs font-bold text-white';
+            } else if (u.status === 'expired') {
+              cell.textContent = 'Temps écoulé';
+              cell.className = 'py-3 px-3 font-mono text-xs font-bold text-red-500';
+            } else {
+              cell.textContent = '—';
+              cell.className = 'py-3 px-3 text-xs text-neutral-500';
+            }
+          }
+        });
+      }
+    }
+
+    // --- ADMINISTRATION ---
+    function publishRealMatch(e) {
+      e.preventDefault();
+      const cat = document.getElementById('real-category').value;
+      const league = document.getElementById('real-league').value.trim();
+      const match = document.getElementById('real-match').value.trim();
+      const pick = document.getElementById('real-pick').value.trim();
+      const odd = parseFloat(document.getElementById('real-odd').value).toFixed(2);
+
+      const newItem = {
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        category: cat,
+        league,
+        match,
+        pick,
+        odd
+      };
+
+      if (cat === 'montante') boardData.montante.push(newItem);
+      else if (cat === 'safe') boardData.safe.push(newItem);
+      else boardData.fun.matches.push(newItem);
+
+      localStorage.setItem(STORAGE_BOARD, JSON.stringify(boardData));
+      e.target.reset();
+      renderAdminMatchesList();
+      updateAdminFunLabel();
+      showToast('Vrai match publié sur le site !');
+    }
+
+    function deletePublishedMatch(cat, matchId) {
+      if (cat === 'montante') boardData.montante = boardData.montante.filter(m => m.id !== matchId);
+      else if (cat === 'safe') boardData.safe = boardData.safe.filter(m => m.id !== matchId);
+      else boardData.fun.matches = boardData.fun.matches.filter(m => m.id !== matchId);
+      selectedSlipIds = selectedSlipIds.filter(id => id !== matchId);
+      localStorage.setItem(STORAGE_BOARD, JSON.stringify(boardData));
+      renderAdminMatchesList();
+      showToast('Match retiré.');
+    }
+
+    function renderAdminMatchesList() {
+      const container = document.getElementById('admin-matches-list');
+      const all = [
+        ...boardData.montante.map(m => ({ ...m, catLabel: 'Montante', catKey: 'montante' })),
+        ...boardData.safe.map(m => ({ ...m, catLabel: 'Safe', catKey: 'safe' })),
+        ...boardData.fun.matches.map(m => ({ ...m, catLabel: 'Fun', catKey: 'fun' }))
+      ];
+
+      if (!all.length) {
+        container.innerHTML = `<p class="text-xs text-neutral-500">Aucun match publié pour l'instant. Utilisez le formulaire ci-dessus pour ajouter vos matchs.</p>`;
+        return;
+      }
+
+      container.innerHTML = all.map(m => `
+        <div class="bg-black border border-neutral-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded mr-2 uppercase">${m.catLabel}</span>
+            <strong class="text-white">${escapeHtml(m.match)}</strong>
+            <span class="text-neutral-400">• ${escapeHtml(m.pick)}</span>
+            <span class="text-red-500 font-bold ml-1">@${parseFloat(m.odd).toFixed(2)}</span>
+          </div>
+          <button onclick="deletePublishedMatch('${m.catKey}', '${m.id}')" class="bg-neutral-800 hover:bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded uppercase transition">
+            Supprimer
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateAdminFunLabel() {
+      const el = document.getElementById('admin-fun-status-label');
+      if (!el) return;
+      el.textContent = boardData.fun.isTooRiskyToday ? 'Jour Risqué (Bloqué + Forcer)' : 'Jour Sûr (Visible)';
+    }
+
+    function toggleFunRiskMode() {
+      boardData.fun.isTooRiskyToday = !boardData.fun.isTooRiskyToday;
+      localStorage.setItem(STORAGE_BOARD, JSON.stringify(boardData));
+      updateAdminFunLabel();
+      showToast(boardData.fun.isTooRiskyToday ? 'Combiné Fun réglé sur : Jour Trop Risqué.' : 'Combiné Fun réglé sur : Jour Sûr.');
+    }
+
+    function renderAdminDashboard() {
+      renderAdminMatchesList();
+      updateAdminFunLabel();
+      document.getElementById('admin-users-count').textContent = `${users.length} Utilisateur(s)`;
+      const tbody = document.getElementById('admin-users-tbody');
+
+      if (users.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-8 text-center text-xs text-neutral-400">
+              Aucun utilisateur inscrit pour le moment. Dès qu'un parieur s'inscrit, il apparaît ici pour validation.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        let badge = '';
+        if (u.status === 'active') {
+          badge = `<span class="bg-white text-black text-[10px] font-black px-2 py-0.5 rounded uppercase">Actif • ${escapeHtml(u.planLabel)}</span>`;
+        } else if (u.status === 'blocked') {
+          badge = `<span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase">Bloqué / Refusé</span>`;
+        } else if (u.status === 'expired') {
+          badge = `<span class="bg-neutral-800 text-red-400 border border-red-600/40 text-[10px] font-black px-2 py-0.5 rounded uppercase">Expiré</span>`;
+        } else {
+          badge = `<span class="bg-red-600/20 text-red-400 border border-red-600/40 text-[10px] font-black px-2 py-0.5 rounded uppercase">${u.paymentNotified ? '🔔 Dépôt Signalé' : 'En attente dépôt'}</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-neutral-900/60">
+            <td class="py-3 px-3">
+              <div class="font-bold text-white text-xs sm:text-sm">${escapeHtml(u.name)}</div>
+              <div class="text-[11px] text-neutral-400">${escapeHtml(u.email)}</div>
+            </td>
+            <td class="py-3 px-3">
+              ${badge}
+              <div class="text-[10px] text-neutral-400 mt-1">${escapeHtml(u.planLabel || '')}</div>
+            </td>
+            <td id="admin-timer-${u.id}" class="py-3 px-3 font-mono text-xs text-neutral-300">
+              ${u.status === 'active' && u.expiresAt ? formatRemaining(u.expiresAt - Date.now()) : '—'}
+            </td>
+            <td class="py-3 px-3 text-right">
+              <div class="flex flex-wrap justify-end gap-1.5">
+                <button onclick="approveUserAccess('${u.id}', 1)" class="bg-white hover:bg-neutral-200 text-black font-black text-[10px] px-2.5 py-1.5 rounded-lg uppercase">
+                  +1 Jour (500F)
+                </button>
+                <button onclick="approveUserAccess('${u.id}', 7)" class="bg-red-600 hover:bg-red-700 text-white font-black text-[10px] px-2.5 py-1.5 rounded-lg uppercase">
+                  +1 Semaine (3000F)
+                </button>
+                <button onclick="blockUserAccess('${u.id}')" class="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-[10px] px-2.5 py-1.5 rounded-lg uppercase">
+                  Bloquer
+                </button>
+                <button onclick="deleteUserAccount('${u.id}')" class="bg-black border border-red-800 hover:bg-red-950 text-red-500 font-bold text-[10px] px-2.5 py-1.5 rounded-lg uppercase">
+                  Supprimer
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function approveUserAccess(userId, days) {
+      const user = users.find(u => u.id === userId);
+      if (!user) return;
+      const durationMs = days * 24 * 60 * 60 * 1000;
+      const baseTime = (user.status === 'active' && user.expiresAt && user.expiresAt > Date.now()) ? user.expiresAt : Date.now();
+      user.status = 'active';
+      user.paymentNotified = false;
+      user.expiresAt = baseTime + durationMs;
+      user.planLabel = days === 7 ? 'Pass 1 Semaine (3 000 FCFA)' : 'Pass 1 Jour (500 FCFA)';
+      saveUsers();
+      renderAdminDashboard();
+      showToast(`Accès validé pour ${user.name} (${days} jour${days > 1 ? 's' : ''}) !`);
+    }
+
+    function blockUserAccess(userId) {
+      const user = users.find(u => u.id === userId);
+      if (!user) return;
+      user.status = 'blocked';
+      user.expiresAt = null;
+      saveUsers();
+      renderAdminDashboard();
+      showToast(`Accès refusé / bloqué pour ${user.name}.`, true);
+    }
+
+    function deleteUserAccount(userId) {
+      users = users.filter(u => u.id !== userId);
+      saveUsers();
+      renderAdminDashboard();
+      showToast('Compte utilisateur supprimé définitivement.');
+    }
+
+    function renderPublicWinningTickets() {
+      const container = document.getElementById('public-winning-tickets');
+      container.innerHTML = winningTickets.map(t => `
+        <div class="glass-card rounded-2xl p-5 border border-neutral-800 hover:border-red-600/60 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="bg-red-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded">✓ Gagné</span>
+              <span class="text-xs text-neutral-400 font-semibold">${escapeHtml(t.date)}</span>
+            </div>
+            <h3 class="text-base font-black text-white">${escapeHtml(t.title)}</h3>
+            <p class="text-xs text-neutral-300 mt-2 leading-relaxed">${escapeHtml(t.summary)}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-neutral-800 flex items-center justify-between">
+            <span class="text-[11px] uppercase font-bold text-neutral-400">Cote Combinée</span>
+            <span class="text-xl font-black text-red-500">${escapeHtml(t.odd)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addPublicWinningTicket(e) {
+      e.preventDefault();
+      const title = document.getElementById('win-title').value.trim();
+      const odd = document.getElementById('win-odd').value.trim();
+      const summary = document.getElementById('win-matches').value.trim();
+      winningTickets.unshift({
+        id: 'w_' + Date.now(),
+        title,
+        odd,
+        date: 'Aujourd’hui • Validé',
+        summary
+      });
+      localStorage.setItem(STORAGE_WINS, JSON.stringify(winningTickets));
+      renderPublicWinningTickets();
+      e.target.reset();
+      showToast('Ticket gagnant publié sur la page d’accueil !');
+    }
+
+    function saveUsers() {
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    }
+
+    function copyText(text, message) {
+      navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(message);
+      });
+    }
+
+    let toastTimeout = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = isError ? '⚠️' : '✓';
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.remove('translate-y-4', 'opacity-0'), 10);
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
